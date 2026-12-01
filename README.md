@@ -1,84 +1,89 @@
-# AulaFix — Sistema de Gestión de Incidencias Escolares
+# AulaFix
 
-Aplicación web progresiva (MERN) para la notificación, trazabilidad y resolución de averías en centros educativos, autenticada mediante la pasarela de iPasen/Séneca.
+AulaFix permite a profesorado y alumnado de un instituto reportar averías de aulas y espacios, y al personal de mantenimiento gestionarlas.
 
-Proyecto desarrollado por EquipoFaltador dentro del módulo de Optativa-Desarrollo de Aplicaciones Web Fullstack
-.
+## Arranque desde un clon limpio
 
----
+### 1. Requisitos previos
 
-## 1. Justificación del Proyecto
+- **Node.js 24** instalado.
+- **MongoDB** local arrancado en `127.0.0.1:27017`.
+- **npm** (incluido con Node.js).
 
-En los centros educativos, la comunicación de deficiencias materiales (proyectores inoperativos, cerraduras deterioradas, incidencias de fontanería o averías en puestos de informática) se canaliza habitualmente mediante cuadernos manuscritos en conserjería, notas adhesivas o avisos verbales.
+### 2. Clonar el repositorio
 
-Este flujo analógico provoca retrasos en las reparaciones, pérdida de tiempo lectivo, partes duplicados y una ausencia de trazabilidad sobre el estado de las intervenciones. AulaFix digitaliza este proceso permitiendo que el profesorado y el alumnado registren una avería geolocalizada en menos de 30 segundos utilizando sus credenciales oficiales de Séneca, facilitando al personal de mantenimiento un panel unificado para la gestión y cierre de tickets en tiempo real.
-
----
-
-## 2. Equipo de Desarrollo
-
-| Miembro | Rol Técnico | Responsabilidad Principal |
-|---|---|---|
-| Gabriel | Backend Lead & API Architect | API REST en Express, proxy OAuth2 contra Séneca y control de acceso mediante JWT. |
-| Álvaro | Frontend Lead & UI/UX | Arquitectura React 18, gestión del estado global con Zustand y diseño responsive con Tailwind CSS. |
-| Aarón | Database Manager & Security | Modelado de datos en MongoDB Atlas, optimización de consultas/índices y políticas de minimización RGPD. |
-| David | DevOps & QA Lead | Automatización CI/CD, despliegues (Vercel/Render), suite de tests y auditoría de Pull Requests. |
-
----
-
-## 3. Arquitectura y Stack Tecnológico
-
-- Frontend: React 18, Vite, Tailwind CSS, Zustand, React Router DOM, Axios y Lucide React.
-- Backend: Node.js (v20 LTS), Express, Mongoose, JSON Web Tokens (JWT), Dotenv y CORS.
-- Base de Datos: MongoDB Atlas (M0 Sandbox, réplica europea en Frankfurt).
-- Infraestructura de Despliegue: Vercel (Frontend SPA) y Render (Backend Web Service).
-- Autenticación Externa: Pasarela proxy contra la API de iPasen (Junta de Andalucía).
-- Calidad y Pruebas: Vitest (Frontend), Jest y Supertest (Backend), ESLint y Prettier.
-
----
-
-## 4. Instrucciones de Despliegue Local
-
-Las dependencias e implementación funcional se desarrollarán a partir de la UD1.
-
-### Requisitos previos
-- Node.js versión 20.x LTS o superior.
-- Gestor de paquetes npm.
-- Conexión a MongoDB Atlas o instancia local activa.
-
-### Puesta en marcha
-
-1. Clonar el repositorio y situarse en la raíz:
 ```bash
-git clone https://github.com/aarongnaranjo2007-rgb/AulaFix.git
+git clone <url-del-repositorio>
 cd AulaFix
 ```
 
-2. Configuración y ejecución del backend:
+### 3. Instalar dependencias
+
+Instala las dependencias del servidor y del cliente con `npm ci`:
+
 ```bash
 cd server
-npm install
-cp .env.example .env
-npm run dev
-```
-
-3. En una segunda terminal, configuración y ejecución del frontend:
-```bash
+npm ci
 cd ../client
-npm install
-cp .env.example .env
+npm ci
+cd ..
+```
+
+### 4. Configurar variables de entorno del servidor
+
+Copia el archivo de ejemplo y crea `server/.env`:
+
+```bash
+cp server/.env.example server/.env
+```
+
+Revisa `server/.env` y ajusta los valores necesarios. Para MongoDB local, la variable `MONGODB_URI` debe apuntar a tu instancia local, por ejemplo:
+
+```env
+PORT=3000
+MONGODB_URI=mongodb://127.0.0.1:27017/aulafix
+```
+
+> No subas `server/.env` al repositorio. El archivo `.env.example` solo contiene nombres y valores de ejemplo.
+
+### 5. Comandos de verificación
+
+Ejecuta las pruebas y el linter en ambos proyectos antes de arrancar:
+
+```bash
+cd server
+npm test
+npm run lint
+cd ../client
+npm test
+npm run lint
+cd ..
+```
+
+Todos los comandos deben terminar sin errores.
+
+### 6. Arranque en desarrollo
+
+Abre dos terminales desde la raíz del repositorio.
+
+**Terminal 1 — servidor** (puerto 3000):
+
+```bash
+cd server
 npm run dev
 ```
 
----
+**Terminal 2 — cliente** (puerto 5173):
 
-## 5. Documentación y Enlaces
+```bash
+cd client
+npm run dev
+```
 
-- Gestión del Proyecto: [Tablero de Tareas en GitHub Projects](https://github.com/aarongnaranjo2007-rgb/AulaFix/projects)
-- Acuerdos y Normas: [Contrato de Equipo (docs/CONTRATO.md)](./docs/CONTRATO.md)
-- Propuesta Técnica:
-  - [Fase 0: Brainstorming de Ideas (00-brainstorming.md)](./docs/propuesta/00-brainstorming.md)
-  - [Fase 1: Detección del Problema y User Personas (01-problema.md)](./docs/propuesta/01-problema.md)
-  - [Fase 2: Viabilidad Técnica y Definición del MVP (02-viabilidad-tecnica.md)](./docs/propuesta/02-viabilidad-tecnica.md)
-  - [Fase 3: Objetivos SMART y Alcance (03-objetivos-y-alcance.md)](./docs/propuesta/03-objetivos-y-alcance.md)
-  - [Fase 4: Recursos, Personas y Gestión (04-recursos.md)](./docs/propuesta/04-recursos.md)
+Con ambos procesos arrancados, abre `http://localhost:5173`. El cliente redirige las peticiones `/api/*` al servidor en `http://127.0.0.1:3000`.
+
+## Comprobación rápida
+
+- `GET /api/health` devuelve `200` cuando la API y MongoDB están disponibles.
+- `GET /api/health` devuelve `503` cuando la API responde pero MongoDB no está disponible.
+- La portada del cliente muestra el estado de conexión con la API y MongoDB.
