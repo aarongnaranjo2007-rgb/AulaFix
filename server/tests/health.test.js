@@ -4,20 +4,26 @@ import request from 'supertest';
 const pingMock = vi.hoisted(() => vi.fn());
 const readyState = vi.hoisted(() => ({ value: 1 }));
 
-vi.mock('mongoose', () => ({
-  default: {
-    connection: {
-      get readyState() {
-        return readyState.value;
-      },
-      db: {
-        admin: () => ({
-          ping: pingMock,
-        }),
+vi.mock('mongoose', async (importOriginal) => {
+  const actual = await importOriginal();
+
+  return {
+    ...actual,
+    default: {
+      ...actual.default,
+      connection: {
+        get readyState() {
+          return readyState.value;
+        },
+        db: {
+          admin: () => ({
+            ping: pingMock,
+          }),
+        },
       },
     },
-  },
-}));
+  };
+});
 
 import app from '../src/app.js';
 
