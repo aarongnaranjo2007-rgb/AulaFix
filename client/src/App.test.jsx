@@ -38,6 +38,16 @@ describe('App', () => {
     ).toBeInTheDocument();
   });
 
+  it('muestra el mensaje correcto cuando la API responde con un error distinto de 503', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 500 }));
+
+    render(<App />);
+
+    expect(
+      await screen.findByText('No se ha podido consultar la API'),
+    ).toBeInTheDocument();
+  });
+
   it('muestra el mensaje correcto cuando falla la petición de red', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('Network error')));
 
