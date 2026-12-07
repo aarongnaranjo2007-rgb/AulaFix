@@ -22,3 +22,14 @@ Node 22 y 24; no se impone `engines >= 24`. (Si tu entorno real es Node 24, se p
 Ayuda de la IA: leyó issue #108, `server/package.json`, convenciones ESLint/Vitest del servidor,
 contrato de equipo; verificó versiones en npm (solo lectura); propuso el chunk; no editó sin [PLAN]
 aprobado.
+
+## 2026-12-07 · #126 · Modelo User y roles en inglés
+
+Se acordó usar valores de rol en inglés en el modelo `User`: `STUDENT`, `TEACHER`,
+`MAINTENANCE` y `ADMIN`, con `STUDENT` por defecto. La issue #126 y la documentación
+previa usaban `ALUMNO`, `PROFESOR`, `MANTENIMIENTO` y `ADMIN`; a partir de ahora el
+código usa inglés y la interfaz podrá traducir las etiquetas al español. `passwordHash`
+se guarda como hash, nunca en claro, con `select: false` y fuera de `toJSON()`.
+
+Ayuda de la IA: leyó la issue #126 y `DECISIONES.md`; detectó la contradicción de
+nombres y propuso el enum en inglés; no editó sin aprobación.
