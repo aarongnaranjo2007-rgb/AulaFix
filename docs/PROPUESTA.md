@@ -58,8 +58,8 @@ El examen de soluciones existentes en el entorno educativo y corporativo revela 
 ### 2.1. Arquitectura y Stack Tecnológico
 La selección tecnológica adoptada por EquipoFaltador prioriza la rapidez de carga, la portabilidad entre dispositivos y la minimización de costes de infraestructura:
 - **Frontend SPA / PWA:** React 18 inicializado sobre Vite, estilización utilitaria mediante Tailwind CSS y control de estado reactivo mediante Zustand. Garantiza una interfaz ligera, adaptada a pantallas táctiles móviles y lista para funcionar como aplicación web de escritorio.
-- **Backend API REST:** Node.js v20 LTS estructurado con el framework Express. Controles de acceso basados en middleware, desacoplamiento modular de rutas y controladores, y gestión de esquemas mediante Mongoose.
-- **Persistencia de Datos:** MongoDB Atlas alojado en cluster gestionado M0 Sandbox en Frankfurt (región europea). La naturaleza documental de MongoDB permite representar con flexibilidad el ciclo de vida de los partes y las relaciones entre dependencias y categorías.
+- **Backend API REST:** Node.js 24 estructurado con el framework Express. Controles de acceso basados en middleware, desacoplamiento modular de rutas y controladores, y gestión de esquemas mediante Mongoose.
+- **Persistencia de Datos:** MongoDB local en desarrollo. MongoDB Atlas (cluster M0 Sandbox en Frankfurt, región europea) se reserva para despliegue. La naturaleza documental de MongoDB permite representar con flexibilidad el ciclo de vida de los partes y las relaciones entre dependencias y categorías.
 - **Seguridad y Control de Acceso:** Autenticación delegada contra una pasarela proxy que valida credenciales frente al directorio corporativo de Séneca, emitiendo tokens JWT sin estado. No se persisten contraseñas corporativas en la base de datos de la aplicación.
 - **Infraestructura de Despliegue:** Servicios en la nube sin coste con separación de responsabilidades: Vercel para el despliegue del frontend estático y Render para el servicio web backend.
 
@@ -153,7 +153,7 @@ Dicho marco establece un compromiso de respuesta de un máximo de 12 horas hábi
 Se implementa un flujo ordenado basado en GitFlow:
 - **Rama `main`:** Rama protegida de despliegue que aloja exclusivamente versiones estables consolidadas.
 - **Rama `develop`:** Rama protegida de desarrollo donde se integran las funcionalidades de cada iteración.
-- **Ramas de tarea:** Ramas auxiliares originadas a partir de `develop` con nomenclatura `docs/<nombre-tarea>` o `feat/<nombre-tarea>`.
+- **Ramas de tarea:** Ramas auxiliares originadas a partir de `develop` con nomenclatura `feature/<n.º>-<tarea>`.
 - **Políticas de protección:** Bloqueo de subidas directas (`git push`) en `main` y en `develop`. Todo cambio requiere la tramitación de un Pull Request con la aprobación explícita de al menos un miembro del equipo tras la revisión del código en GitHub.
 - **Limpieza de ramas:** Eliminación automática de ramas de tarea en el servidor tras la fusión exitosa del Pull Request correspondiente.
 
@@ -161,20 +161,55 @@ Se implementa un flujo ordenado basado en GitFlow:
 
 ```text
 AulaFix/
+├── .github/
+│   ├── ISSUE_TEMPLATE/
+│   │   ├── funcionalidad.md
+│   │   └── tarea.md
+│   ├── pull_request_template.md
+│   └── workflows/
+│       └── ci.yml
+├── .opencode/
+│   └── skills/
 ├── client/
-│   └── README.md
-├── server/
-│   └── README.md
+│   ├── src/
+│   │   ├── App.jsx
+│   │   ├── App.test.jsx
+│   │   ├── main.jsx
+│   │   └── setupTests.js
+│   ├── eslint.config.js
+│   ├── index.html
+│   ├── package.json
+│   ├── README.md
+│   └── vite.config.js
 ├── docs/
+│   ├── propuesta/
+│   │   ├── 00-brainstorming.md
+│   │   ├── 01-problema.md
+│   │   ├── 02-viabilidad-tecnica.md
+│   │   ├── 03-objetivos-y-alcance.md
+│   │   └── 04-recursos.md
+│   ├── seguimiento/
+│   │   └── 2026-11-13.md
 │   ├── CONTRATO.md
-│   ├── PROPUESTA.md
-│   └── propuesta/
-│       ├── 00-brainstorming.md
-│       ├── 01-problema.md
-│       ├── 02-viabilidad-tecnica.md
-│       ├── 03-objetivos-y-alcance.md
-│       └── 04-recursos.md
+│   └── PROPUESTA.md
+├── server/
+│   ├── src/
+│   │   ├── config/
+│   │   ├── controllers/
+│   │   ├── middlewares/
+│   │   ├── models/
+│   │   ├── routes/
+│   │   ├── scripts/
+│   │   ├── app.js
+│   │   └── server.js
+│   ├── .env.example
+│   ├── eslint.config.js
+│   ├── package.json
+│   └── README.md
 ├── .gitignore
 ├── .nvmrc
+├── AGENTS.md
+├── DECISIONES.md
+├── opencode.json
 └── README.md
 ```
