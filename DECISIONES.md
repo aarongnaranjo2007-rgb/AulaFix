@@ -22,3 +22,66 @@ Node 22 y 24; no se impone `engines >= 24`. (Si tu entorno real es Node 24, se p
 Ayuda de la IA: leyó issue #108, `server/package.json`, convenciones ESLint/Vitest del servidor,
 contrato de equipo; verificó versiones en npm (solo lectura); propuso el chunk; no editó sin [PLAN]
 aprobado.
+
+## 2026-12-07 · #126 · Modelo User y roles en inglés
+
+Se acordó usar valores de rol en inglés en el modelo `User`: `STUDENT`, `TEACHER`,
+`MAINTENANCE` y `ADMIN`, con `STUDENT` por defecto. La issue #126 y la documentación
+previa usaban `ALUMNO`, `PROFESOR`, `MANTENIMIENTO` y `ADMIN`; a partir de ahora el
+código usa inglés y la interfaz podrá traducir las etiquetas al español. `passwordHash`
+se guarda como hash, nunca en claro, con `select: false` y fuera de `toJSON()`.
+
+Ayuda de la IA: leyó la issue #126 y `DECISIONES.md`; detectó la contradicción de
+nombres y propuso el enum en inglés; no editó sin aprobación.
+
+## 2026-12-07 · #113 · Login mock, JWT y seed de usuarios
+
+Se implementó `POST /api/auth/login` en modo mock (`USE_MOCK_AUTH=true`): valida
+`email`/`password` como strings, busca al usuario en MongoDB y devuelve
+`{ token, expiresIn, user }` sin `passwordHash`. El token es un JWT HS256 firmado
+con `JWT_SECRET`, con payload `{ sub: user._id.toString(), role: user.role }` y
+caducidad de 8 h (`JWT_EXPIRES_IN`, devuelto tal cual en `expiresIn`). Se añadió
+`jsonwebtoken ^9.0.3`, la misma versión que el PR #132, y `scrypt` de `node:crypto`
+con sal aleatoria por usuario (formato `scrypt$<sal>$<hash>`) para no guardar
+contraseñas en claro. Usuario inexistente, inactivo o contraseña incorrecta
+devuelven el mismo 401 «Credenciales inválidas» para no revelar si el email existe.
+`GET /api/auth/me` queda pendiente de integrar el `requireAuth` de #132.
+
+El seed (`npm run seed`) es idempotente con `$setOnInsert` + `upsert` por email:
+si el usuario ya existe no se toca y si no, se crea. Con `$set` cada ejecución
+sobrescribiría nombre, rol, estado y `passwordHash` de los usuarios existentes.
+Carga 4 usuarios ficticios (STUDENT, TEACHER, MAINTENANCE y ADMIN) con una
+contraseña ficticia común definida en `seedUsers.js`.
+
+Ayuda de la IA: trabajó con los criterios de la issue #113 aportados por el
+estudio y el contrato de #132; propuso el login mock, el esquema scrypt y el seed
+idempotente; escribió código y pruebas con aprobación por trozos.
+
+## 2026-12-08 · #139 · Decisiones del sprint 2
+
+Decididas:
+1. Roles del sprint: Gabi es Product Owner y Aarón es Scrum Master.
+2. Idioma: los nombres de código, rutas, colecciones, campos y valores de dominio van en inglés (users, incidents, reportedBy); la interfaz se muestra en español.
+3. Alcance de MVP-01 (#113): el sprint 2 hace el inicio de sesión en modo mock con roles y JWT. El login con Séneca/iPasen queda para más adelante, por el riesgo legal y de RGPD con datos de menores.
+4. Dónde se guarda el token en el cliente: sessionStorage (se borra al cerrar la pestaña), con caducidad corta y borrado de la sesión si el servidor responde 401. Se revisa cuando entre el login con Séneca y se valora una cookie httpOnly. Decidido con Álvaro.
+
+Pendientes de confirmar con el equipo (propuesta):
+5. Estados de la incidencia: los cinco del backlog (Pendiente, En revisión, En reparación, Resuelta, Desestimada), con valores en inglés en el código. Decide Gabi como Product Owner.
+6. Fotografía: mantener MVP-03 con foto obligatoria y corregir la propuesta, que la tenía como opcional. Decide Gabi.
+7. Espacios: una colección spaces como catálogo, referenciada desde la incidencia. Se decide al hacer MVP-02 y se actualiza el mapa de datos en el sprint 3. Deciden Gabi (Product Owner) y Aarón (modelo de datos).
+8. Librerías del cliente: en el sprint 2 solo React Router; el resto (Zustand, Tailwind, Axios) cuando una funcionalidad lo pida y tras preguntar al agente. Decide Álvaro.
+
+Ayuda de la IA: leyó la issue y DECISIONES.md y añadió la entrada con las decisiones indicadas; no editó nada más sin aprobación.
+
+## 2026-12-08 · #144 · Sesión del cliente y GET /api/auth/me
+
+`GET /api/auth/me` se protege con `requireAuth` y devuelve `{ user }` con el usuario
+leído de MongoDB, sin `passwordHash`. Responde `401` si el `sub` no es un ObjectId
+válido, si el usuario no existe o si está inactivo. El cliente guarda `{ token, user }`
+en `sessionStorage` bajo `aulafix.auth.session`, valida la sesión al recargar con
+`/api/auth/me`, la limpia ante `401` y no muestra contenido privado mientras valida.
+Si la validación falla por red o por un error `5xx`, no muestra la pantalla privada y
+ofrece reintentar. Se añade `react-router-dom` como única librería nueva.
+
+Ayuda de la IA: revisó la issue #144, `DECISIONES.md` #139, el login y los middlewares
+existentes; propuso el contrato de `/me` y el trozo de cliente; no editó sin aprobación.

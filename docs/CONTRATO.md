@@ -7,8 +7,8 @@
 
 ## Comunicación
 * **Canal oficial:** Toda la comunicación rápida, avisos y dudas se centraliza en Discord; el seguimiento de tareas se realiza a través del tablero de GitHub Projects.
-* **Plazos de respuesta:** Se fija un plazo máximo de respuesta de 12 horas en días lectivos para menciones directas o peticiones de revisión.
-* **Gestión de bloqueos:** Si alguien permanece atascado en una tarea durante más de 2 horas de trabajo, debe comunicarlo en el canal general mencionando al equipo para resolverlo de forma
+* **Plazos de respuesta:** Se fija un plazo máximo de respuesta de 12 horas hábiles para menciones directas o peticiones de revisión.
+* **Gestión de bloqueos:** Si alguien permanece atascado en una tarea durante más de 2 horas de trabajo, debe comunicarlo en el canal general mencionando al equipo para resolverlo de forma conjunta lo antes posible.
 
 ## Decisiones y conflictos
 
@@ -18,7 +18,7 @@
 
 
 ## Calidad
-Todo cambio deberá realizarse mediante un issue, una rama y un Pull Request. No se permitirán cambios directos en la rama main.
+Todo cambio deberá realizarse mediante un issue, una rama y un Pull Request. No se permitirán cambios directos en las ramas `main` y `develop`.
 
 Cada Pull Request deberá tener una descripción clara, estar relacionado con un issue y contar con al menos una revisión aprobada por otro integrante del equipo.
 

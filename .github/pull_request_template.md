@@ -21,6 +21,6 @@ Closes #<número de la issue>
 
 ## Para quien revisa
 
-- **Decisión revisada:** [ACEPTAR / PEDIR CAMBIOS / pospuesta].
+- **Decisión revisada:** [Indica la decisión de diseño comprobada y el resultado de la comprobación].
 - **Comprobación hecha:** [qué he ejecutado o cómo lo he verificado].
 - **Conclusión:** [por qué se integra o qué queda pendiente].

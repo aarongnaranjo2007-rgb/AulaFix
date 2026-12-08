@@ -13,7 +13,7 @@ AulaFix permite a profesorado y alumnado de un instituto reportar averías de au
 ### 2. Clonar el repositorio
 
 ```bash
-git clone <url-del-repositorio>
+git clone https://github.com/aarongnaranjo2007-rgb/AulaFix.git
 cd AulaFix
 ```
 
@@ -82,8 +82,40 @@ npm run dev
 
 Con ambos procesos arrancados, abre `http://localhost:5173`. El cliente redirige las peticiones `/api/*` al servidor en `http://127.0.0.1:3000`.
 
+### 7. Login mock
+
+El sprint 2 usa autenticación mock. Revisa que en `server/.env` estén definidas estas variables:
+
+```env
+USE_MOCK_AUTH=true
+JWT_SECRET=<valor-de-desarrollo>
+JWT_EXPIRES_IN=8h
+```
+
+No uses un secreto real ni subas `server/.env` al repositorio.
+
+Carga los usuarios ficticios con el seed:
+
+```bash
+cd server
+npm run seed
+```
+
+Después, con el servidor y el cliente arrancados, abre `http://localhost:5173/login`. Los usuarios y la contraseña ficticia común están definidos en `server/src/scripts/seedUsers.js`; no se reproducen aquí para no confundirlos con credenciales reales.
+
+La sesión se guarda en `sessionStorage`, se mantiene al recargar la pestaña y se borra al cerrarla. Si la API responde `401`, el cliente elimina la sesión y vuelve a `/login`.
+
 ## Comprobación rápida
 
 - `GET /api/health` devuelve `200` cuando la API y MongoDB están disponibles.
 - `GET /api/health` devuelve `503` cuando la API responde pero MongoDB no está disponible.
-- La portada del cliente muestra el estado de conexión con la API y MongoDB.
+- `POST /api/auth/login` devuelve `200` con un usuario ficticio del seed y `401` con credenciales incorrectas.
+- `GET /api/auth/me` devuelve `200` con un token válido y `401` sin token, con token inválido o caducado.
+- Sin sesión, `/` redirige a `/login`.
+- Con sesión, la portada muestra el nombre y el rol del usuario y el estado de conexión con la API y MongoDB.
+
+## Documentación y equipo
+
+- [Propuesta técnica](./docs/PROPUESTA.md)
+- [Contrato de equipo](./docs/CONTRATO.md)
+- [Equipo y recursos](./docs/propuesta/04-recursos.md)
