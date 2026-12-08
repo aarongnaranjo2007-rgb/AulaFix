@@ -56,3 +56,19 @@ contraseña ficticia común definida en `seedUsers.js`.
 Ayuda de la IA: trabajó con los criterios de la issue #113 aportados por el
 estudio y el contrato de #132; propuso el login mock, el esquema scrypt y el seed
 idempotente; escribió código y pruebas con aprobación por trozos.
+
+## 2026-12-08 · #139 · Decisiones del sprint 2
+
+Decididas:
+1. Roles del sprint: Gabi es Product Owner y Aarón es Scrum Master.
+2. Idioma: los nombres de código, rutas, colecciones, campos y valores de dominio van en inglés (users, incidents, reportedBy); la interfaz se muestra en español.
+3. Alcance de MVP-01 (#113): el sprint 2 hace el inicio de sesión en modo mock con roles y JWT. El login con Séneca/iPasen queda para más adelante, por el riesgo legal y de RGPD con datos de menores.
+4. Dónde se guarda el token en el cliente: sessionStorage (se borra al cerrar la pestaña), con caducidad corta y borrado de la sesión si el servidor responde 401. Se revisa cuando entre el login con Séneca y se valora una cookie httpOnly. Decidido con Álvaro.
+
+Pendientes de confirmar con el equipo (propuesta):
+5. Estados de la incidencia: los cinco del backlog (Pendiente, En revisión, En reparación, Resuelta, Desestimada), con valores en inglés en el código. Decide Gabi como Product Owner.
+6. Fotografía: mantener MVP-03 con foto obligatoria y corregir la propuesta, que la tenía como opcional. Decide Gabi.
+7. Espacios: una colección spaces como catálogo, referenciada desde la incidencia. Se decide al hacer MVP-02 y se actualiza el mapa de datos en el sprint 3. Deciden Gabi (Product Owner) y Aarón (modelo de datos).
+8. Librerías del cliente: en el sprint 2 solo React Router; el resto (Zustand, Tailwind, Axios) cuando una funcionalidad lo pida y tras preguntar al agente. Decide Álvaro.
+
+Ayuda de la IA: leyó la issue y DECISIONES.md y añadió la entrada con las decisiones indicadas; no editó nada más sin aprobación.
