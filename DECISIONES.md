@@ -72,3 +72,16 @@ Pendientes de confirmar con el equipo (propuesta):
 8. Librerías del cliente: en el sprint 2 solo React Router; el resto (Zustand, Tailwind, Axios) cuando una funcionalidad lo pida y tras preguntar al agente. Decide Álvaro.
 
 Ayuda de la IA: leyó la issue y DECISIONES.md y añadió la entrada con las decisiones indicadas; no editó nada más sin aprobación.
+
+## 2026-12-08 · #144 · Sesión del cliente y GET /api/auth/me
+
+`GET /api/auth/me` se protege con `requireAuth` y devuelve `{ user }` con el usuario
+leído de MongoDB, sin `passwordHash`. Responde `401` si el `sub` no es un ObjectId
+válido, si el usuario no existe o si está inactivo. El cliente guarda `{ token, user }`
+en `sessionStorage` bajo `aulafix.auth.session`, valida la sesión al recargar con
+`/api/auth/me`, la limpia ante `401` y no muestra contenido privado mientras valida.
+Si la validación falla por red o por un error `5xx`, no muestra la pantalla privada y
+ofrece reintentar. Se añade `react-router-dom` como única librería nueva.
+
+Ayuda de la IA: revisó la issue #144, `DECISIONES.md` #139, el login y los middlewares
+existentes; propuso el contrato de `/me` y el trozo de cliente; no editó sin aprobación.
