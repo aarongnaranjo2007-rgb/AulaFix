@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import User from '../models/user.model.js';
 import { verifyPassword } from '../utils/password.js';
 import { getJwtExpiresIn, signAuthToken } from '../utils/token.js';
@@ -40,6 +41,22 @@ export const login = async (req, res) => {
   return res.status(200).json({
     token: signAuthToken(user),
     expiresIn: getJwtExpiresIn(),
+    user: user.toJSON(),
+  });
+};
+
+export const me = async (req, res) => {
+  if (!mongoose.isValidObjectId(req.user?.id)) {
+    throw createHttpError(401, 'Token inválido o caducado');
+  }
+
+  const user = await User.findById(req.user.id);
+
+  if (!user || !user.active) {
+    throw createHttpError(401, 'Token inválido o caducado');
+  }
+
+  return res.status(200).json({
     user: user.toJSON(),
   });
 };
