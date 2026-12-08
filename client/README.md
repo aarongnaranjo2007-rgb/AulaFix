@@ -1,14 +1,77 @@
-AulaFix — Frontend (Client)
+# AulaFix — Cliente (Frontend)
 
-Aplicación web progresiva construida con React 18 y Vite, estilizada con Tailwind CSS y gestionada con Zustand.
+Cliente web de AulaFix, construido con React 18 y Vite 6. Muestra la portada de la
+aplicación y consulta el estado de la API al cargar.
 
-##  Estructura prevista
-- src/components/: Componentes atómicos e interactivos (tarjetas de incidencias, botones de acción, selectores).
-- src/pages/: Vistas de usuario (Inicio de sesión, Reporte rápido, Listado de incidencias del centro, Detalle).
-- src/context/: Stores globales de Zustand (estado de autenticación JWT y caché de incidencias).
-- src/services/: Configuración del cliente Axios con interceptores automáticos de cabeceras de autorización.
+## Requisitos
 
-##  Scripts disponibles (UD1)
-- npm run dev: Inicia el servidor de desarrollo local con recarga en caliente (HMR).
-- npm run build: Genera la versión de producción optimizada en la carpeta dist/.
-- npm run test: Ejecuta los tests unitarios con Vitest.
+- Node.js `>=24` (fijado en `engines` de `package.json`).
+- npm.
+
+## Instalación
+
+Desde esta carpeta:
+
+```bash
+npm ci
+```
+
+## Scripts disponibles
+
+| Script | Qué hace |
+| --- | --- |
+| `npm run dev` | Inicia el servidor de desarrollo de Vite con recarga en caliente. |
+| `npm run build` | Genera la versión de producción en `dist/`. |
+| `npm run preview` | Sirve localmente la versión generada en `dist/`. |
+| `npm test` | Ejecuta las pruebas una vez con Vitest. |
+| `npm run test:watch` | Ejecuta Vitest en modo vigilancia. |
+| `npm run lint` | Analiza el código con ESLint. |
+
+## Estructura
+
+```text
+client/
+├── index.html
+├── vite.config.js
+├── eslint.config.js
+├── package.json
+└── src/
+    ├── main.jsx
+    ├── App.jsx
+    ├── App.test.jsx
+    └── setupTests.js
+```
+
+- `src/main.jsx`: punto de entrada que monta la aplicación React.
+- `src/App.jsx`: portada de AulaFix y consulta del estado de la API.
+- `src/App.test.jsx`: pruebas del componente `App`.
+- `src/setupTests.js`: configuración común de las pruebas.
+- `vite.config.js`: configuración de Vite, el proxy de `/api` y Vitest.
+- `eslint.config.js`: configuración de ESLint.
+
+## Pruebas
+
+Las pruebas usan Vitest con jsdom y Testing Library. Cada prueba se coloca junto al
+componente que cubre, con el sufijo `*.test.jsx` dentro de `src/`.
+
+```bash
+npm test
+```
+
+Para desarrollar con las pruebas en modo vigilancia:
+
+```bash
+npm run test:watch
+```
+
+## API y proxy
+
+Durante el desarrollo, Vite redirige las peticiones a `/api` hacia
+`http://127.0.0.1:3000`. Por eso el servidor debe estar arrancado para que la portada
+pueda consultar `GET /api/health`.
+
+La portada muestra:
+
+- `La API responde y MongoDB también` cuando la API devuelve una respuesta correcta.
+- `La API responde, pero MongoDB no está disponible` cuando la API devuelve un `503`.
+- `No se ha podido consultar la API` cuando falla la conexión con la API.
