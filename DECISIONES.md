@@ -33,3 +33,26 @@ se guarda como hash, nunca en claro, con `select: false` y fuera de `toJSON()`.
 
 Ayuda de la IA: leyó la issue #126 y `DECISIONES.md`; detectó la contradicción de
 nombres y propuso el enum en inglés; no editó sin aprobación.
+
+## 2026-12-07 · #113 · Login mock, JWT y seed de usuarios
+
+Se implementó `POST /api/auth/login` en modo mock (`USE_MOCK_AUTH=true`): valida
+`email`/`password` como strings, busca al usuario en MongoDB y devuelve
+`{ token, expiresIn, user }` sin `passwordHash`. El token es un JWT HS256 firmado
+con `JWT_SECRET`, con payload `{ sub: user._id.toString(), role: user.role }` y
+caducidad de 8 h (`JWT_EXPIRES_IN`, devuelto tal cual en `expiresIn`). Se añadió
+`jsonwebtoken ^9.0.3`, la misma versión que el PR #132, y `scrypt` de `node:crypto`
+con sal aleatoria por usuario (formato `scrypt$<sal>$<hash>`) para no guardar
+contraseñas en claro. Usuario inexistente, inactivo o contraseña incorrecta
+devuelven el mismo 401 «Credenciales inválidas» para no revelar si el email existe.
+`GET /api/auth/me` queda pendiente de integrar el `requireAuth` de #132.
+
+El seed (`npm run seed`) es idempotente con `$setOnInsert` + `upsert` por email:
+si el usuario ya existe no se toca y si no, se crea. Con `$set` cada ejecución
+sobrescribiría nombre, rol, estado y `passwordHash` de los usuarios existentes.
+Carga 4 usuarios ficticios (STUDENT, TEACHER, MAINTENANCE y ADMIN) con una
+contraseña ficticia común definida en `seedUsers.js`.
+
+Ayuda de la IA: trabajó con los criterios de la issue #113 aportados por el
+estudio y el contrato de #132; propuso el login mock, el esquema scrypt y el seed
+idempotente; escribió código y pruebas con aprobación por trozos.
