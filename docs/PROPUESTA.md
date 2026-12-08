@@ -57,7 +57,7 @@ El examen de soluciones existentes en el entorno educativo y corporativo revela 
 
 ### 2.1. Arquitectura y Stack Tecnológico
 La selección tecnológica adoptada por EquipoFaltador prioriza la rapidez de carga, la portabilidad entre dispositivos y la minimización de costes de infraestructura:
-- **Frontend SPA / PWA:** React 18 inicializado sobre Vite, estilización utilitaria mediante Tailwind CSS y control de estado reactivo mediante Zustand. Garantiza una interfaz ligera, adaptada a pantallas táctiles móviles y lista para funcionar como aplicación web de escritorio.
+- **Frontend SPA / PWA:** en el sprint 2 el cliente usa React 18 sobre Vite con React Router. Las librerías adicionales (Tailwind CSS, Zustand o Axios) se incorporarán cuando una funcionalidad lo pida, según `DECISIONES.md`. Garantiza una interfaz ligera, adaptada a pantallas táctiles móviles y lista para funcionar como aplicación web de escritorio.
 - **Backend API REST:** Node.js 24 estructurado con el framework Express. Controles de acceso basados en middleware, desacoplamiento modular de rutas y controladores, y gestión de esquemas mediante Mongoose.
 - **Persistencia de Datos:** MongoDB local en desarrollo. MongoDB Atlas (cluster M0 Sandbox en Frankfurt, región europea) se reserva para despliegue. La naturaleza documental de MongoDB permite representar con flexibilidad el ciclo de vida de los partes y las relaciones entre dependencias y categorías.
 - **Seguridad y Control de Acceso:** Autenticación delegada contra una pasarela proxy que valida credenciales frente al directorio corporativo de Séneca, emitiendo tokens JWT sin estado. No se persisten contraseñas corporativas en la base de datos de la aplicación.
@@ -130,7 +130,7 @@ Para asegurar el cumplimiento estricto de los plazos docentes y la estabilidad d
 | Integrante | Rol Técnico Asignado | Responsabilidad Principal |
 |---|---|---|
 | Gabriel | Backend Lead & API Architect | Desarrollo de endpoints REST en Express, proxy de acceso Séneca, controladores y seguridad JWT. |
-| Álvaro | Frontend Lead & UI/UX | Arquitectura React 18, control de estado global con Zustand, interfaz Tailwind CSS y responsive. |
+| Álvaro | Frontend Lead & UI/UX | Arquitectura React 18 sobre Vite con React Router y diseño responsive; librerías adicionales (Tailwind CSS, Zustand o Axios) cuando una funcionalidad lo pida, según `DECISIONES.md`. |
 | Aarón | Database Manager & Security | Modelado de colecciones en Mongoose, configuración de MongoDB Atlas e índices, y RGPD. |
 | David | DevOps & QA Lead | Automatización de flujos de integración continua, despliegues en Render y Vercel, y suites de tests. |
 
