@@ -1,3 +1,4 @@
+import { isObjectIdOrHexString } from 'mongoose';
 import User from '../models/user.model.js';
 import { verifyPassword } from '../utils/password.js';
 import { getJwtExpiresIn, signAuthToken } from '../utils/token.js';
@@ -42,4 +43,20 @@ export const login = async (req, res) => {
     expiresIn: getJwtExpiresIn(),
     user: user.toJSON(),
   });
+};
+
+export const getMe = async (req, res) => {
+  const userId = req.user?.id;
+
+  if (typeof userId !== 'string' || !isObjectIdOrHexString(userId)) {
+    throw createHttpError(401, 'Sesión no válida');
+  }
+
+  const user = await User.findById(userId);
+
+  if (!user || !user.active) {
+    throw createHttpError(401, 'Sesión no válida');
+  }
+
+  return res.status(200).json({ user: user.toJSON() });
 };
