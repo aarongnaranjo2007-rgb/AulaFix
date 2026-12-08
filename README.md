@@ -13,7 +13,7 @@ AulaFix permite a profesorado y alumnado de un instituto reportar averías de au
 ### 2. Clonar el repositorio
 
 ```bash
-git clone <url-del-repositorio>
+git clone https://github.com/aarongnaranjo2007-rgb/AulaFix.git
 cd AulaFix
 ```
 
@@ -87,3 +87,9 @@ Con ambos procesos arrancados, abre `http://localhost:5173`. El cliente redirige
 - `GET /api/health` devuelve `200` cuando la API y MongoDB están disponibles.
 - `GET /api/health` devuelve `503` cuando la API responde pero MongoDB no está disponible.
 - La portada del cliente muestra el estado de conexión con la API y MongoDB.
+
+## Documentación y equipo
+
+- [Propuesta técnica](./docs/PROPUESTA.md)
+- [Contrato de equipo](./docs/CONTRATO.md)
+- [Equipo y recursos](./docs/propuesta/04-recursos.md)

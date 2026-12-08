@@ -12,3 +12,9 @@ assignees: ''
 ## Cómo se sabe que está hecho
 
 ## Estimación
+
+- [ ] 1
+- [ ] 2
+- [ ] 3
+- [ ] 5
+- [ ] 8
