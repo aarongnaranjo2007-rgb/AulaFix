@@ -85,3 +85,18 @@ ofrece reintentar. Se añade `react-router-dom` como única librería nueva.
 
 Ayuda de la IA: revisó la issue #144, `DECISIONES.md` #139, el login y los middlewares
 existentes; propuso el contrato de `/me` y el trozo de cliente; no editó sin aprobación.
+
+## 2026-12-09 · #150 · Decisiones de dominio de incidencias
+
+Decisiones acordadas entre Aarón y Gabi para el dominio de incidencias (cerrando los puntos 5 a 8 pendientes de #139):
+
+1. Estados de la incidencia: `PENDING`, `IN_REVIEW`, `IN_REPAIR`, `RESOLVED`, `DISMISSED` (en pantalla: Pendiente, En revisión, En reparación, Resuelta, Desestimada).
+2. Categorías: `ELECTRICITY`, `PLUMBING`, `FURNITURE`, `IT_EQUIPMENT`, `CLEANING`, `OTHER`.
+3. Ubicación multinivel:
+   - `space` (obligatorio, lista fija): `CLASSROOM`, `LAB`, `LIBRARY`, `GYM`, `CAFETERIA`, `RESTROOMS`, `CORRIDOR`, `COURTYARD`, `OTHER`.
+   - `floor` (obligatorio): `GROUND`, `FIRST`, `SECOND`, `THIRD`, `OUTDOOR`.
+   - `detail`: texto libre opcional, máximo 200 caracteres.
+4. Espacios: lista fija en código ahora (sin colección `spaces` ni seed en Sprint 3), revisable en MVP-06 si mantenimiento necesita gestionarlos.
+5. Confirmación de #139 (puntos 5 a 8 cerrados): se confirman también la decisión 6 (MVP-03 con foto obligatoria en Sprint 4) y la decisión 8 (solo React Router en Sprint 2; el resto cuando una funcionalidad lo pida).
+
+Ayuda de la IA: leyó `DECISIONES.md`, `AGENTS.md` y el contexto de la issue #150; redactó la entrada conservando las anteriores y no editó sin aprobación.
