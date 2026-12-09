@@ -66,9 +66,9 @@ Decididas:
 4. Dónde se guarda el token en el cliente: sessionStorage (se borra al cerrar la pestaña), con caducidad corta y borrado de la sesión si el servidor responde 401. Se revisa cuando entre el login con Séneca y se valora una cookie httpOnly. Decidido con Álvaro.
 
 Pendientes de confirmar con el equipo (propuesta):
-5. Estados de la incidencia: los cinco del backlog (Pendiente, En revisión, En reparación, Resuelta, Desestimada), con valores en inglés en el código. Decide Gabi como Product Owner.
+5. Estados de la incidencia: los cinco del backlog (Pendiente, En revisión, En reparación, Resuelta, Desestimada), con valores en inglés en el código. Decidido por Gabi como Product Owner en #150.
 6. Fotografía: mantener MVP-03 con foto obligatoria y corregir la propuesta, que la tenía como opcional. Decide Gabi.
-7. Espacios: una colección spaces como catálogo, referenciada desde la incidencia. Se decide al hacer MVP-02 y se actualiza el mapa de datos en el sprint 3. Deciden Gabi (Product Owner) y Aarón (modelo de datos).
+7. Espacios: lista fija en el código, no una colección spaces. Se revisa en MVP-06 si hace falta que mantenimiento administre los espacios y, en ese caso, se pasa a colección. Decidido por Gabi (Product Owner) y Aarón (modelo de datos) en #150.
 8. Librerías del cliente: en el sprint 2 solo React Router; el resto (Zustand, Tailwind, Axios) cuando una funcionalidad lo pida y tras preguntar al agente. Decide Álvaro.
 
 Ayuda de la IA: leyó la issue y DECISIONES.md y añadió la entrada con las decisiones indicadas; no editó nada más sin aprobación.
@@ -85,3 +85,28 @@ ofrece reintentar. Se añade `react-router-dom` como única librería nueva.
 
 Ayuda de la IA: revisó la issue #144, `DECISIONES.md` #139, el login y los middlewares
 existentes; propuso el contrato de `/me` y el trozo de cliente; no editó sin aprobación.
+
+## 2026-12-09 · #150 · Estados, categorías y ubicación de las incidencias
+
+Gabi (Product Owner) aceptó la propuesta para el modelo `Incident`:
+
+1. Estados (5), con valores en inglés en el código y texto en español en pantalla:
+   - `PENDING` — «Pendiente»
+   - `IN_REVIEW` — «En revisión»
+   - `IN_REPAIR` — «En reparación»
+   - `RESOLVED` — «Resuelta»
+   - `DISMISSED` — «Desestimada»
+
+   Motivo: `DISMISSED` evita borrar incidencias, así que no se pierde historial.
+2. Categorías (6): `ELECTRICITY`, `PLUMBING`, `FURNITURE`, `IT_EQUIPMENT`, `CLEANING`, `OTHER`.
+
+   Motivo: `OTHER` evita que el usuario se quede bloqueado si su problema no encaja.
+3. Ubicación:
+   - `space` (obligatorio, lista fija de 9 valores): `CLASSROOM`, `LAB`, `LIBRARY`, `GYM`, `CAFETERIA`, `RESTROOMS`, `CORRIDOR`, `COURTYARD`, `OTHER`.
+   - `floor` (obligatorio, 5 valores): `GROUND`, `FIRST`, `SECOND`, `THIRD`, `OUTDOOR`.
+   - `detail` (opcional): texto libre, máximo 200 caracteres.
+
+   Motivo: `detail` libre cubre casos concretos sin inflar las listas.
+4. Espacios: lista fija en el código, no una colección spaces. Motivo: es más rápido y el sprint es corto. Se revisa en MVP-06 si mantenimiento necesita administrarlos.
+
+Ayuda de la IA: leyó la issue #150, el comentario de aceptación de Gabi y `DECISIONES.md`; trasladó los valores exactos a esta entrada y actualizó los puntos 5 y 7 de #139; no editó código ni otros ficheros.
