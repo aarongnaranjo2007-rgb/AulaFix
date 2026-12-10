@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App.jsx';
+import { createIncident } from './api/incidents.js';
 import { SESSION_KEY } from './auth/session.js';
 
 const MOCK_USER = {
@@ -72,6 +73,56 @@ describe('App', () => {
     expect(await screen.findByRole('button', { name: 'Entrar' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Cerrar sesión' })).not.toBeInTheDocument();
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('redirige a /login cuando se abre /incidents/new sin sesión', async () => {
+    const fetchMock = createFetchMock();
+    vi.stubGlobal('fetch', fetchMock);
+
+    renderApp(['/incidents/new']);
+
+    expect(await screen.findByRole('button', { name: 'Entrar' })).toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('muestra el formulario de nueva incidencia con sesión', async () => {
+    saveSession();
+    vi.stubGlobal('fetch', createFetchMock());
+
+    renderApp(['/incidents/new']);
+
+    expect(
+      await screen.findByRole('heading', { name: 'Nueva incidencia' }),
+    ).toBeInTheDocument();
+    expect(await screen.findByLabelText('Espacio')).toBeInTheDocument();
+  });
+
+  it('redirige a /login cuando se abre /incidents/:id sin sesión', async () => {
+    const fetchMock = createFetchMock();
+    vi.stubGlobal('fetch', fetchMock);
+
+    renderApp(['/incidents/6756b2c3d4e5f67890123456']);
+
+    expect(await screen.findByRole('button', { name: 'Entrar' })).toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('muestra el detalle de una incidencia con sesión', async () => {
+    saveSession();
+    const { incident } = await createIncident({
+      title: 'Proyector no enciende',
+      description: 'El proyector no da señal.',
+      category: 'IT_EQUIPMENT',
+      location: { space: 'CLASSROOM', floor: 'FIRST' },
+    });
+    vi.stubGlobal('fetch', createFetchMock());
+
+    renderApp([`/incidents/${incident._id}`]);
+
+    expect(
+      await screen.findByRole('heading', { name: 'Proyector no enciende' }),
+    ).toBeInTheDocument();
+    expect(await screen.findByText('Pendiente')).toBeInTheDocument();
   });
 
   it('restaura la sesión y muestra los datos actuales del usuario', async () => {

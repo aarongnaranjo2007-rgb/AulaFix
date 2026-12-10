@@ -2,6 +2,8 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import AuthProvider from './auth/AuthProvider.jsx';
 import ProtectedRoute from './auth/ProtectedRoute.jsx';
 import HomePage from './pages/HomePage.jsx';
+import IncidentDetailPage from './pages/IncidentDetailPage.jsx';
+import IncidentNewPage from './pages/IncidentNewPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 
 export default function App() {
@@ -11,6 +13,8 @@ export default function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route element={<ProtectedRoute />}>
           <Route path="/" element={<HomePage />} />
+          <Route path="/incidents/new" element={<IncidentNewPage />} />
+          <Route path="/incidents/:id" element={<IncidentDetailPage />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
