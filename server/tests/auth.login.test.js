@@ -4,11 +4,16 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 
 const findOneMock = vi.hoisted(() => vi.fn());
 
-vi.mock('../src/models/user.model.js', () => ({
-  default: {
-    findOne: findOneMock,
-  },
-}));
+vi.mock('../src/models/user.model.js', async (importOriginal) => {
+  const actual = await importOriginal();
+
+  return {
+    ...actual,
+    default: {
+      findOne: findOneMock,
+    },
+  };
+});
 
 import app from '../src/app.js';
 import { hashPassword } from '../src/utils/password.js';

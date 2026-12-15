@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthContext } from '../auth/authContext.js';
 import HomePage from './HomePage.jsx';
@@ -24,7 +24,10 @@ const renderHome = (overrides = {}) => {
   render(
     <MemoryRouter>
       <AuthContext.Provider value={value}>
-        <HomePage />
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/incidents/new" element={<p>Formulario de incidencia</p>} />
+        </Routes>
       </AuthContext.Provider>
     </MemoryRouter>,
   );
@@ -60,6 +63,21 @@ describe('HomePage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Cerrar sesión' }));
 
     expect(logout).toHaveBeenCalledTimes(1);
+  });
+
+  it('enlaza a la pantalla de nueva incidencia', async () => {
+    renderHome();
+
+    await screen.findByText('La API responde y MongoDB también');
+    const link = screen.getByRole('link', { name: 'Nueva incidencia' });
+
+    expect(link).toHaveAttribute('href', '/incidents/new');
+
+    fireEvent.click(link);
+
+    expect(
+      await screen.findByText('Formulario de incidencia'),
+    ).toBeInTheDocument();
   });
 
   it.each([

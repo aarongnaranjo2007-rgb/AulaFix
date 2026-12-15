@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { getRoleLabel } from '../auth/roles.js';
 import { useAuth } from '../auth/useAuth.js';
 
@@ -35,6 +36,7 @@ export default function HomePage() {
           <p>{`Rol: ${getRoleLabel(user.role)}`}</p>
         </section>
       )}
+      <Link to="/incidents/new">Nueva incidencia</Link>
       <button type="button" onClick={logout}>
         Cerrar sesión
       </button>
