@@ -2,7 +2,6 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App.jsx';
-import { createIncident } from './api/incidents.js';
 import { SESSION_KEY } from './auth/session.js';
 
 const MOCK_USER = {
@@ -13,13 +12,31 @@ const MOCK_USER = {
   active: true,
 };
 
+const INCIDENT = {
+  _id: '6756b2c3d4e5f67890123456',
+  title: 'Proyector no enciende',
+  description: 'El proyector no da señal.',
+  category: 'IT_EQUIPMENT',
+  location: { space: 'CLASSROOM', floor: 'FIRST', detail: 'Aula 104' },
+  status: 'PENDING',
+  reportedBy: MOCK_USER._id,
+  createdAt: '2026-12-09T12:00:00.000Z',
+  updatedAt: '2026-12-09T12:00:00.000Z',
+};
+
+const INCIDENT_OPTIONS = {
+  categories: [{ value: 'IT_EQUIPMENT', label: 'Equipos TIC' }],
+  spaces: [{ value: 'CLASSROOM', label: 'Aula' }],
+  floors: [{ value: 'FIRST', label: 'Primera planta' }],
+};
+
 const jsonResponse = (body, status = 200) => ({
   ok: status >= 200 && status < 300,
   status,
   json: async () => body,
 });
 
-const createFetchMock = ({ me, health } = {}) =>
+const createFetchMock = ({ me, health, incidentOptions, incident } = {}) =>
   vi.fn((url) => {
     if (url === '/api/auth/me') {
       if (me instanceof Error) {
@@ -35,6 +52,22 @@ const createFetchMock = ({ me, health } = {}) =>
       }
 
       return Promise.resolve(health ?? jsonResponse({}));
+    }
+
+    if (url === '/api/incidents/options') {
+      if (incidentOptions instanceof Error) {
+        return Promise.reject(incidentOptions);
+      }
+
+      return Promise.resolve(incidentOptions ?? jsonResponse(INCIDENT_OPTIONS));
+    }
+
+    if (url === `/api/incidents/${INCIDENT._id}`) {
+      if (incident instanceof Error) {
+        return Promise.reject(incident);
+      }
+
+      return Promise.resolve(incident ?? jsonResponse({ incident: INCIDENT }));
     }
 
     return Promise.reject(new Error(`URL no esperada: ${url}`));
@@ -87,7 +120,8 @@ describe('App', () => {
 
   it('muestra el formulario de nueva incidencia con sesión', async () => {
     saveSession();
-    vi.stubGlobal('fetch', createFetchMock());
+    const fetchMock = createFetchMock();
+    vi.stubGlobal('fetch', fetchMock);
 
     renderApp(['/incidents/new']);
 
@@ -95,6 +129,28 @@ describe('App', () => {
       await screen.findByRole('heading', { name: 'Nueva incidencia' }),
     ).toBeInTheDocument();
     expect(await screen.findByLabelText('Espacio')).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'Aula' })).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledWith('/api/incidents/options', {
+      headers: { Authorization: 'Bearer stored-token' },
+    });
+  });
+
+  it('limpia la sesión y vuelve a /login si /api/incidents/options responde 401', async () => {
+    saveSession();
+    vi.stubGlobal(
+      'fetch',
+      createFetchMock({
+        incidentOptions: jsonResponse(
+          { status: 'error', message: 'Token inválido o caducado' },
+          401,
+        ),
+      }),
+    );
+
+    renderApp(['/incidents/new']);
+
+    expect(await screen.findByRole('button', { name: 'Entrar' })).toBeInTheDocument();
+    expect(sessionStorage.getItem(SESSION_KEY)).toBeNull();
   });
 
   it('redirige a /login cuando se abre /incidents/:id sin sesión', async () => {
@@ -109,20 +165,21 @@ describe('App', () => {
 
   it('muestra el detalle de una incidencia con sesión', async () => {
     saveSession();
-    const { incident } = await createIncident({
-      title: 'Proyector no enciende',
-      description: 'El proyector no da señal.',
-      category: 'IT_EQUIPMENT',
-      location: { space: 'CLASSROOM', floor: 'FIRST' },
-    });
-    vi.stubGlobal('fetch', createFetchMock());
+    const fetchMock = createFetchMock();
+    vi.stubGlobal('fetch', fetchMock);
 
-    renderApp([`/incidents/${incident._id}`]);
+    renderApp([`/incidents/${INCIDENT._id}`]);
 
     expect(
       await screen.findByRole('heading', { name: 'Proyector no enciende' }),
     ).toBeInTheDocument();
     expect(await screen.findByText('Pendiente')).toBeInTheDocument();
+    expect(screen.getByText('Equipos TIC')).toBeInTheDocument();
+    expect(screen.getByText('Aula')).toBeInTheDocument();
+    expect(screen.getByText('Primera planta')).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledWith(`/api/incidents/${INCIDENT._id}`, {
+      headers: { Authorization: 'Bearer stored-token' },
+    });
   });
 
   it('restaura la sesión y muestra los datos actuales del usuario', async () => {
