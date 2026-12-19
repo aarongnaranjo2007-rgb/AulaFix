@@ -4,6 +4,7 @@ import {
   createIncident,
   getIncident,
   getIncidentOptions,
+  getMaintenanceInbox,
 } from '../controllers/incidents.controller.js';
 
 const router = Router();
@@ -14,6 +15,12 @@ router.post(
   requireAuth,
   requireRole('STUDENT', 'TEACHER', 'MAINTENANCE', 'ADMIN'),
   createIncident,
+);
+router.get(
+  '/maintenance',
+  requireAuth,
+  requireRole('MAINTENANCE', 'ADMIN'),
+  getMaintenanceInbox,
 );
 router.get('/:id', requireAuth, getIncident);
 

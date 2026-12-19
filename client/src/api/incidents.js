@@ -105,3 +105,30 @@ export const getIncident = async (id) => {
 
   return { incident: body.incident };
 };
+
+const isIncidentLocation = (value) =>
+  Boolean(value) &&
+  typeof value === 'object' &&
+  typeof value.space === 'string' &&
+  typeof value.floor === 'string';
+
+const isInboxIncident = (value) =>
+  Boolean(value) &&
+  typeof value === 'object' &&
+  typeof value._id === 'string' &&
+  typeof value.title === 'string' &&
+  typeof value.category === 'string' &&
+  typeof value.status === 'string' &&
+  isIncidentLocation(value.location);
+
+export const getMaintenanceInbox = async (order = 'asc') => {
+  const body = await request(
+    `/api/incidents/maintenance?order=${encodeURIComponent(order)}`,
+  );
+
+  if (!body || !Array.isArray(body.incidents) || !body.incidents.every(isInboxIncident)) {
+    throw new IncidentApiError('Respuesta de la API no válida', 500);
+  }
+
+  return { incidents: body.incidents };
+};

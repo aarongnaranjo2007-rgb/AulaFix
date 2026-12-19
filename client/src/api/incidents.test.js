@@ -4,6 +4,7 @@ import {
   createIncident,
   getIncident,
   getIncidentOptions,
+  getMaintenanceInbox,
   resetIncidentMock,
 } from './incidents.mock.js';
 
@@ -157,6 +158,69 @@ describe('createIncident', () => {
     await expect(createIncident(validInput())).rejects.toMatchObject({
       status: 403,
       message: 'Permisos insuficientes',
+    });
+  });
+});
+
+describe('getMaintenanceInbox', () => {
+  it('devuelve la bandeja ordenada con autor reducido y photo nula', async () => {
+    await createIncident(validInput());
+
+    setSession(MAINTENANCE);
+
+    const { incidents } = await getMaintenanceInbox();
+
+    expect(incidents).toHaveLength(1);
+    expect(incidents[0]).toMatchObject({
+      title: validInput().title,
+      status: 'PENDING',
+      reportedBy: { _id: STUDENT._id, name: STUDENT.name, role: STUDENT.role },
+      photo: null,
+    });
+    expect(incidents[0].reportedBy).not.toHaveProperty('email');
+    expect(incidents[0].reportedBy).not.toHaveProperty('passwordHash');
+  });
+
+  it('devuelve 403 a roles sin gestión y permite MAINTENANCE y ADMIN', async () => {
+    await createIncident(validInput());
+
+    for (const role of ['STUDENT', 'TEACHER']) {
+      setSession({ ...STUDENT, role });
+
+      await expect(getMaintenanceInbox()).rejects.toMatchObject({
+        status: 403,
+        message: 'Permisos insuficientes',
+      });
+    }
+
+    for (const user of [MAINTENANCE, ADMIN]) {
+      setSession(user);
+
+      await expect(getMaintenanceInbox()).resolves.toMatchObject({
+        incidents: [{ _id: expect.any(String) }],
+      });
+    }
+  });
+
+  it('respeta order=desc y rechaza valores no válidos', async () => {
+    await createIncident(validInput());
+    setSession(MAINTENANCE);
+
+    await expect(getMaintenanceInbox('desc')).resolves.toHaveProperty(
+      'incidents',
+    );
+    await expect(getMaintenanceInbox('DROP')).rejects.toMatchObject({
+      status: 400,
+      message: 'El parámetro order no es válido',
+    });
+  });
+
+  it('devuelve 401 si no hay sesión', async () => {
+    sessionStorage.clear();
+
+    await expect(getMaintenanceInbox()).rejects.toMatchObject({
+      status: 401,
+      message: 'Token de autenticación requerido',
     });
   });
 });

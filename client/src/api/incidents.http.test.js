@@ -5,6 +5,7 @@ import {
   createIncident,
   getIncident,
   getIncidentOptions,
+  getMaintenanceInbox,
 } from './incidents.js';
 
 const SESSION_USER = {
@@ -23,6 +24,21 @@ const INCIDENT = {
   reportedBy: SESSION_USER._id,
   createdAt: '2026-12-09T12:00:00.000Z',
   updatedAt: '2026-12-09T12:00:00.000Z',
+};
+
+const INBOX_INCIDENT = {
+  _id: INCIDENT._id,
+  title: INCIDENT.title,
+  category: INCIDENT.category,
+  location: INCIDENT.location,
+  status: INCIDENT.status,
+  createdAt: INCIDENT.createdAt,
+  reportedBy: {
+    _id: SESSION_USER._id,
+    name: SESSION_USER.name,
+    role: SESSION_USER.role,
+  },
+  photo: null,
 };
 
 const OPTIONS = {
@@ -125,6 +141,45 @@ describe('getIncident', () => {
     });
     expect(fetchMock).toHaveBeenCalledWith(`/api/incidents/${INCIDENT._id}`, {
       headers: { Authorization: 'Bearer test-token' },
+    });
+  });
+});
+
+describe('getMaintenanceInbox', () => {
+  it('pide la bandeja con el token y el orden indicado', async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ incidents: [INBOX_INCIDENT] }));
+
+    await expect(getMaintenanceInbox('desc')).resolves.toEqual({
+      incidents: [INBOX_INCIDENT],
+    });
+    expect(fetchMock).toHaveBeenCalledWith('/api/incidents/maintenance?order=desc', {
+      headers: { Authorization: 'Bearer test-token' },
+    });
+  });
+
+  it('acepta una lista vacía', async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ incidents: [] }));
+
+    await expect(getMaintenanceInbox()).resolves.toEqual({ incidents: [] });
+  });
+
+  it('propaga el 403 sin exponer contenido', async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse({ status: 'error', message: 'Permisos insuficientes' }, 403),
+    );
+
+    await expect(getMaintenanceInbox()).rejects.toMatchObject({
+      status: 403,
+      message: 'Permisos insuficientes',
+    });
+  });
+
+  it('rechaza una respuesta con forma inválida', async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ incidents: [{ _id: 'x' }] }));
+
+    await expect(getMaintenanceInbox()).rejects.toMatchObject({
+      status: 500,
+      message: 'Respuesta de la API no válida',
     });
   });
 });
