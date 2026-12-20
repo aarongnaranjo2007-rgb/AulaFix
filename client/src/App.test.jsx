@@ -36,7 +36,7 @@ const jsonResponse = (body, status = 200) => ({
   json: async () => body,
 });
 
-const createFetchMock = ({ me, health, incidentOptions, incident } = {}) =>
+const createFetchMock = ({ me, health, incidentOptions, incident, myIncidents } = {}) =>
   vi.fn((url) => {
     if (url === '/api/auth/me') {
       if (me instanceof Error) {
@@ -60,6 +60,14 @@ const createFetchMock = ({ me, health, incidentOptions, incident } = {}) =>
       }
 
       return Promise.resolve(incidentOptions ?? jsonResponse(INCIDENT_OPTIONS));
+    }
+
+    if (url === '/api/incidents/mine') {
+      if (myIncidents instanceof Error) {
+        return Promise.reject(myIncidents);
+      }
+
+      return Promise.resolve(myIncidents ?? jsonResponse({ incidents: [INCIDENT] }));
     }
 
     if (url === `/api/incidents/${INCIDENT._id}`) {
@@ -158,6 +166,40 @@ describe('App', () => {
     vi.stubGlobal('fetch', fetchMock);
 
     renderApp(['/incidents/6756b2c3d4e5f67890123456']);
+
+    expect(await screen.findByRole('button', { name: 'Entrar' })).toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('muestra Mis incidencias desde el enlace del inicio y permite entrar al detalle', async () => {
+    saveSession();
+    const fetchMock = createFetchMock();
+    vi.stubGlobal('fetch', fetchMock);
+
+    renderApp(['/']);
+
+    fireEvent.click(await screen.findByRole('link', { name: 'Mis incidencias' }));
+
+    expect(
+      await screen.findByRole('link', { name: INCIDENT.title }),
+    ).toHaveAttribute('href', `/incidents/${INCIDENT._id}`);
+    expect(fetchMock).toHaveBeenCalledWith('/api/incidents/mine', {
+      headers: { Authorization: 'Bearer stored-token' },
+    });
+
+    fireEvent.click(screen.getByRole('link', { name: INCIDENT.title }));
+
+    expect(
+      await screen.findByRole('heading', { name: INCIDENT.title }),
+    ).toBeInTheDocument();
+    expect(await screen.findByText('Pendiente')).toBeInTheDocument();
+  });
+
+  it('redirige a /login cuando se abre /incidents/mine sin sesión', async () => {
+    const fetchMock = createFetchMock();
+    vi.stubGlobal('fetch', fetchMock);
+
+    renderApp(['/incidents/mine']);
 
     expect(await screen.findByRole('button', { name: 'Entrar' })).toBeInTheDocument();
     expect(fetchMock).not.toHaveBeenCalled();

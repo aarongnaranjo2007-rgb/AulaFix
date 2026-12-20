@@ -37,6 +37,7 @@ export default function HomePage() {
         </section>
       )}
       <Link to="/incidents/new">Nueva incidencia</Link>
+      <Link to="/incidents/mine">Mis incidencias</Link>
       <button type="button" onClick={logout}>
         Cerrar sesión
       </button>
