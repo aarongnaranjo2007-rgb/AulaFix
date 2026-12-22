@@ -5,6 +5,7 @@ import {
   createIncident,
   getIncident,
   getIncidentOptions,
+  getMyIncidents,
 } from './incidents.js';
 
 const SESSION_USER = {
@@ -78,6 +79,54 @@ describe('getIncidentOptions', () => {
   });
 });
 
+describe('getMyIncidents', () => {
+  it('pide las incidencias propias con el token de la sesión', async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ incidents: [INCIDENT] }));
+
+    await expect(getMyIncidents()).resolves.toEqual({ incidents: [INCIDENT] });
+    expect(fetchMock).toHaveBeenCalledWith('/api/incidents/mine', {
+      headers: { Authorization: 'Bearer test-token' },
+    });
+  });
+
+  it('devuelve 401 sin sesión y no llama a fetch', async () => {
+    sessionStorage.clear();
+
+    await expect(getMyIncidents()).rejects.toMatchObject({
+      status: 401,
+      message: 'Token de autenticación requerido',
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('rechaza una respuesta sin el campo incidents', async () => {
+    fetchMock.mockResolvedValue(jsonResponse({}));
+
+    await expect(getMyIncidents()).rejects.toMatchObject({
+      status: 500,
+      message: 'Respuesta de la API no válida',
+    });
+  });
+
+  it('rechaza incidencias sin los campos que necesita la pantalla', async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse({
+        incidents: [
+          {
+            ...INCIDENT,
+            status: 'UNKNOWN',
+          },
+        ],
+      }),
+    );
+
+    await expect(getMyIncidents()).rejects.toMatchObject({
+      status: 500,
+      message: 'Respuesta de la API no válida',
+    });
+  });
+});
+
 describe('createIncident', () => {
   it('envía el alta como JSON y devuelve la incidencia', async () => {
     fetchMock.mockResolvedValue(jsonResponse({ incident: INCIDENT }, 201));
@@ -140,6 +189,15 @@ describe('errores HTTP', () => {
     );
 
     await expect(getIncident(INCIDENT._id)).rejects.toMatchObject({
+      status,
+      message,
+    });
+
+    fetchMock.mockResolvedValue(
+      jsonResponse({ status: 'error', message }, status),
+    );
+
+    await expect(getMyIncidents()).rejects.toMatchObject({
       status,
       message,
     });

@@ -130,6 +130,20 @@ export const createIncident = async (req, res) => {
   });
 };
 
+export const getMyIncidents = async (req, res) => {
+  const reportedBy = req.user?.id;
+
+  if (!mongoose.isValidObjectId(reportedBy)) {
+    throw createHttpError(401, 'Token inválido o caducado');
+  }
+
+  const incidents = await Incident.find({ reportedBy }).sort({ createdAt: -1 });
+
+  return res.status(200).json({
+    incidents: incidents.map((incident) => incident.toJSON()),
+  });
+};
+
 export const getIncident = async (req, res) => {
   const { id } = req.params;
 
