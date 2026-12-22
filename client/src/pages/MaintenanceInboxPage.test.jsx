@@ -108,7 +108,7 @@ describe('MaintenanceInboxPage', () => {
     renderPage();
 
     expect(
-      await screen.findByText('No hay incidencias pendientes en la bandeja.'),
+      await screen.findByText('No hay incidencias en la bandeja.'),
     ).toBeInTheDocument();
     expect(apiMocks.getMaintenanceInbox).toHaveBeenCalledWith('asc');
   });
@@ -163,11 +163,11 @@ describe('MaintenanceInboxPage', () => {
   it('permite cambiar el orden y vuelve a consultar', async () => {
     renderPage();
 
-    await screen.findByText('No hay incidencias pendientes en la bandeja.');
+    await screen.findByText('No hay incidencias en la bandeja.');
     fireEvent.change(screen.getByLabelText('Orden'), { target: { value: 'desc' } });
 
     expect(
-      await screen.findByText('No hay incidencias pendientes en la bandeja.'),
+      await screen.findByText('No hay incidencias en la bandeja.'),
     ).toBeInTheDocument();
     expect(apiMocks.getMaintenanceInbox).toHaveBeenLastCalledWith('desc');
   });

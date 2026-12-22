@@ -163,7 +163,7 @@ export default function MaintenanceInboxPage() {
       </select>
 
       {incidents.length === 0 ? (
-        <p role="status">No hay incidencias pendientes en la bandeja.</p>
+        <p role="status">No hay incidencias en la bandeja.</p>
       ) : (
         <ul>
           {incidents.map((incident) => {
