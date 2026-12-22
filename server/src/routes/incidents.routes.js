@@ -5,11 +5,13 @@ import {
   getIncident,
   getIncidentOptions,
   getMaintenanceInbox,
+  getMyIncidents,
 } from '../controllers/incidents.controller.js';
 
 const router = Router();
 
 router.get('/options', requireAuth, getIncidentOptions);
+router.get('/mine', requireAuth, getMyIncidents);
 router.post(
   '/',
   requireAuth,

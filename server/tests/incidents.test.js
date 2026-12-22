@@ -87,8 +87,8 @@ const validIncidentPayload = (overrides = {}) => ({
 beforeEach(() => {
   createMock.mockReset();
   findByIdMock.mockReset();
-  findMock.mockClear();
-  queryChain.sort.mockClear().mockReturnValue(queryChain);
+  findMock.mockReset().mockReturnValue(queryChain);
+  queryChain.sort.mockReset().mockReturnValue(queryChain);
   queryChain.populate.mockReset();
   process.env.JWT_SECRET = TEST_JWT_SECRET;
 });
@@ -422,6 +422,96 @@ describe('GET /api/incidents/maintenance', () => {
     expect(response.body.incidents[0].reportedBy).not.toHaveProperty('passwordHash');
     expect(JSON.stringify(response.body)).not.toContain('ana@example.com');
     expect(JSON.stringify(response.body)).not.toContain('hash-secreto');
+  });
+});
+
+describe('GET /api/incidents/mine', () => {
+  it('devuelve 401 cuando falta el token', async () => {
+    const response = await request(app).get('/api/incidents/mine');
+
+    expect(response.status).toBe(401);
+    expect(response.body).toEqual({
+      status: 'error',
+      message: 'Token de autenticación requerido',
+    });
+    expect(findMock).not.toHaveBeenCalled();
+  });
+
+  it('devuelve 401 cuando el id del token no es un ObjectId válido', async () => {
+    const token = signToken({ role: 'STUDENT' }, { subject: 'not-a-valid-object-id' });
+
+    const response = await request(app)
+      .get('/api/incidents/mine')
+      .set('Authorization', `Bearer ${token}`);
+
+    expect(response.status).toBe(401);
+    expect(response.body).toEqual({
+      status: 'error',
+      message: 'Token inválido o caducado',
+    });
+    expect(findMock).not.toHaveBeenCalled();
+  });
+
+  it('devuelve 200 con array vacío cuando el usuario no tiene incidencias', async () => {
+    const sortMock = vi.fn().mockResolvedValue([]);
+    findMock.mockReturnValue({ sort: sortMock });
+    const token = signToken({ role: 'STUDENT' }, { subject: REPORTER_ID });
+
+    const response = await request(app)
+      .get('/api/incidents/mine')
+      .set('Authorization', `Bearer ${token}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ incidents: [] });
+    expect(findMock).toHaveBeenCalledWith({ reportedBy: REPORTER_ID });
+    expect(sortMock).toHaveBeenCalledWith({ createdAt: -1 });
+  });
+
+  it('devuelve 200 solo con las incidencias del usuario autenticado', async () => {
+    const ownIncident = createIncidentDocument({ reportedBy: REPORTER_ID });
+    const sortMock = vi.fn().mockResolvedValue([ownIncident]);
+    findMock.mockReturnValue({ sort: sortMock });
+    const token = signToken({ role: 'TEACHER' }, { subject: REPORTER_ID });
+
+    const response = await request(app)
+      .get('/api/incidents/mine')
+      .set('Authorization', `Bearer ${token}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({
+      incidents: [
+        {
+          _id: INCIDENT_ID,
+          title: 'Proyector no enciende',
+          description: 'El proyector del aula no responde al botón de encendido.',
+          category: 'IT_EQUIPMENT',
+          location: { space: 'CLASSROOM', floor: 'FIRST', detail: 'Aula 101' },
+          status: 'PENDING',
+          reportedBy: REPORTER_ID,
+          createdAt: '2026-03-10T10:00:00.000Z',
+          updatedAt: '2026-03-10T10:00:00.000Z',
+        },
+      ],
+    });
+    expect(findMock).toHaveBeenCalledTimes(1);
+    expect(findMock).toHaveBeenCalledWith({ reportedBy: REPORTER_ID });
+    expect(sortMock).toHaveBeenCalledWith({ createdAt: -1 });
+  });
+
+  it('ignora un reportedBy pasado por query y filtra por el id del token', async () => {
+    const sortMock = vi.fn().mockResolvedValue([]);
+    findMock.mockReturnValue({ sort: sortMock });
+    const token = signToken({ role: 'STUDENT' }, { subject: REPORTER_ID });
+
+    const response = await request(app)
+      .get('/api/incidents/mine')
+      .query({ reportedBy: OTHER_USER_ID })
+      .set('Authorization', `Bearer ${token}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ incidents: [] });
+    expect(findMock).toHaveBeenCalledWith({ reportedBy: REPORTER_ID });
+    expect(sortMock).toHaveBeenCalledWith({ createdAt: -1 });
   });
 });
 

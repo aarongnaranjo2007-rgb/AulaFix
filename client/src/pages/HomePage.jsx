@@ -37,6 +37,7 @@ export default function HomePage() {
         </section>
       )}
       <Link to="/incidents/new">Nueva incidencia</Link>
+      <Link to="/incidents/mine">Mis incidencias</Link>
       {(user?.role === 'MAINTENANCE' || user?.role === 'ADMIN') && (
         <Link to="/maintenance">Bandeja de mantenimiento</Link>
       )}

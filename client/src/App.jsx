@@ -6,6 +6,7 @@ import IncidentDetailPage from './pages/IncidentDetailPage.jsx';
 import IncidentNewPage from './pages/IncidentNewPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import MaintenanceInboxPage from './pages/MaintenanceInboxPage.jsx';
+import MyIncidentsPage from './pages/MyIncidentsPage.jsx';
 
 export default function App() {
   return (
@@ -15,6 +16,7 @@ export default function App() {
         <Route element={<ProtectedRoute />}>
           <Route path="/" element={<HomePage />} />
           <Route path="/incidents/new" element={<IncidentNewPage />} />
+          <Route path="/incidents/mine" element={<MyIncidentsPage />} />
           <Route path="/incidents/:id" element={<IncidentDetailPage />} />
           <Route path="/maintenance" element={<MaintenanceInboxPage />} />
         </Route>
