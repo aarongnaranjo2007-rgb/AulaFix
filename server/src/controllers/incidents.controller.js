@@ -130,6 +130,48 @@ export const createIncident = async (req, res) => {
   });
 };
 
+const MAINTENANCE_SORT_ORDERS = Object.freeze({ asc: 1, desc: -1 });
+
+const toInboxAuthor = (reportedBy) => {
+  if (!reportedBy || typeof reportedBy !== 'object') {
+    return null;
+  }
+
+  return {
+    _id: reportedBy._id,
+    name: reportedBy.name,
+    role: reportedBy.role,
+  };
+};
+
+const toInboxIncident = (incident) => ({
+  _id: incident._id,
+  title: incident.title,
+  category: incident.category,
+  location: incident.location,
+  status: incident.status,
+  createdAt: incident.createdAt,
+  reportedBy: toInboxAuthor(incident.reportedBy),
+  photo: incident.photo ?? null,
+});
+
+export const getMaintenanceInbox = async (req, res) => {
+  const requestedOrder = req.query.order ?? 'asc';
+  const order = MAINTENANCE_SORT_ORDERS[requestedOrder];
+
+  if (order === undefined) {
+    throw createHttpError(400, 'El parámetro order no es válido');
+  }
+
+  const incidents = await Incident.find({})
+    .sort({ createdAt: order, _id: order })
+    .populate('reportedBy', 'name role');
+
+  return res.status(200).json({
+    incidents: incidents.map(toInboxIncident),
+  });
+};
+
 export const getMyIncidents = async (req, res) => {
   const reportedBy = req.user?.id;
 

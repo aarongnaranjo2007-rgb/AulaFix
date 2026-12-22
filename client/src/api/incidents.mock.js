@@ -35,6 +35,7 @@ const OBJECT_ID_PATTERN = /^[0-9a-f]{24}$/i;
 const MAX_DETAIL_LENGTH = 200;
 
 let incidents = new Map();
+const USERS_BY_ID = new Map();
 
 export class IncidentApiError extends Error {
   constructor(message, status, errors = null) {
@@ -164,6 +165,12 @@ export const createIncident = async (input) => {
     throw new IncidentApiError('Sesión no válida', 401);
   }
 
+  USERS_BY_ID.set(reportedBy, {
+    _id: reportedBy,
+    name: user.name ?? 'Autor no disponible',
+    role: user.role,
+  });
+
   const now = new Date().toISOString();
   const detail =
     typeof input.location.detail === 'string' ? input.location.detail : '';
@@ -211,6 +218,47 @@ export const getIncident = async (id) => {
   return { incident: cloneIncident(incident) };
 };
 
+const toInboxIncident = (incident, user) => ({
+  _id: incident._id,
+  title: incident.title,
+  category: incident.category,
+  location: { ...incident.location },
+  status: incident.status,
+  createdAt: incident.createdAt,
+  reportedBy: {
+    _id: incident.reportedBy,
+    name: user?.name ?? 'Autor no disponible',
+    role: user?.role ?? 'STUDENT',
+  },
+  photo: incident.photo ?? null,
+});
+
+export const getMaintenanceInbox = async (order = 'asc') => {
+  const user = getAuthenticatedUser();
+
+  if (!MANAGEMENT_ROLES.has(user.role)) {
+    throw new IncidentApiError('Permisos insuficientes', 403);
+  }
+
+  if (order !== 'asc' && order !== 'desc') {
+    throw new IncidentApiError('El parámetro order no es válido', 400);
+  }
+
+  const direction = order === 'asc' ? 1 : -1;
+  const sorted = [...incidents.values()].sort((a, b) =>
+    a.createdAt === b.createdAt
+      ? a._id.localeCompare(b._id) * direction
+      : a.createdAt.localeCompare(b.createdAt) * direction,
+  );
+
+  return {
+    incidents: sorted.map((incident) =>
+      toInboxIncident(incident, USERS_BY_ID.get(incident.reportedBy)),
+    ),
+  };
+};
+
 export const resetIncidentMock = () => {
   incidents = new Map();
+  USERS_BY_ID.clear();
 };

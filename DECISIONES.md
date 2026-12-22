@@ -110,3 +110,24 @@ Gabi (Product Owner) aceptó la propuesta para el modelo `Incident`:
 4. Espacios: lista fija en el código, no una colección spaces. Motivo: es más rápido y el sprint es corto. Se revisa en MVP-06 si mantenimiento necesita administrarlos.
 
 Ayuda de la IA: leyó la issue #150, el comentario de aceptación de Gabi y `DECISIONES.md`; trasladó los valores exactos a esta entrada y actualizó los puntos 5 y 7 de #139; no editó código ni otros ficheros.
+
+## 2026-12-18 · #118 · Bandeja de mantenimiento (API y pantalla)
+
+David eligió exponer la bandeja como `GET /api/incidents/maintenance` (protegida con
+`requireAuth` y `requireRole('MAINTENANCE','ADMIN')`), antes de `/:id`, para no chocar con
+el listado general previsto en #116 y garantizar 403 en servidor a roles no autorizados.
+La respuesta devuelve `{ incidents: [...] }` con campos explícitos (`_id`, `title`,
+`category`, `location`, `status`, `createdAt`, `reportedBy`, `photo`), donde `reportedBy`
+se limita a `{ _id, name, role }` (o `null`) y `photo` es `incident.photo ?? null` por
+compatibilidad con Sprint 3. Se eligió orden por antigüedad ascendente por defecto
+(`createdAt: 1`, desempate por `_id`) con parámetro opcional `order=asc|desc` validado
+por lista blanca (400 si no es válido). En cliente, la bandeja se ubicará en `/maintenance`
+(bajo `ProtectedRoute`), con enlace visible en `HomePage` solo para `MAINTENANCE`/`ADMIN`;
+si un usuario sin rol abre la ruta, la página consultará la API y mostrará el 403 devuelto
+por el servidor como alerta clara sin exponer contenido interno (401 limpiará sesión),
+siguiendo el patrón de `IncidentDetailPage`.
+
+Ayuda de la IA: contrastó ruta dedicada frente a `GET /api/incidents` y orden fijo frente
+a parámetro validado; para la UI comparó mostrar el 403 tras consultar la API, una guarda
+de rol en cliente y embeber la bandeja en `HomePage`, priorizando el patrón existente y la
+comprobación real del 403.

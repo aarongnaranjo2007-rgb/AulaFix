@@ -38,6 +38,9 @@ export default function HomePage() {
       )}
       <Link to="/incidents/new">Nueva incidencia</Link>
       <Link to="/incidents/mine">Mis incidencias</Link>
+      {(user?.role === 'MAINTENANCE' || user?.role === 'ADMIN') && (
+        <Link to="/maintenance">Bandeja de mantenimiento</Link>
+      )}
       <button type="button" onClick={logout}>
         Cerrar sesión
       </button>

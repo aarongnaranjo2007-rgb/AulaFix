@@ -2,11 +2,21 @@ import jwt from 'jsonwebtoken';
 import request from 'supertest';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { createMock, findByIdMock, findMock } = vi.hoisted(() => ({
-  createMock: vi.fn(),
-  findByIdMock: vi.fn(),
-  findMock: vi.fn(),
-}));
+const { createMock, findByIdMock, findMock, queryChain } = vi.hoisted(() => {
+  const chain = {
+    sort: vi.fn(),
+    populate: vi.fn(),
+  };
+
+  chain.sort.mockReturnValue(chain);
+
+  return {
+    createMock: vi.fn(),
+    findByIdMock: vi.fn(),
+    findMock: vi.fn(() => chain),
+    queryChain: chain,
+  };
+});
 
 vi.mock('../src/models/incident.model.js', async (importOriginal) => {
   const actual = await importOriginal();
@@ -15,8 +25,8 @@ vi.mock('../src/models/incident.model.js', async (importOriginal) => {
     ...actual,
     default: {
       create: createMock,
-      findById: findByIdMock,
       find: findMock,
+      findById: findByIdMock,
     },
   };
 });
@@ -77,7 +87,9 @@ const validIncidentPayload = (overrides = {}) => ({
 beforeEach(() => {
   createMock.mockReset();
   findByIdMock.mockReset();
-  findMock.mockReset();
+  findMock.mockReset().mockReturnValue(queryChain);
+  queryChain.sort.mockReset().mockReturnValue(queryChain);
+  queryChain.populate.mockReset();
   process.env.JWT_SECRET = TEST_JWT_SECRET;
 });
 
@@ -246,6 +258,170 @@ describe('POST /api/incidents', () => {
         updatedAt: '2026-03-10T10:00:00.000Z',
       },
     });
+  });
+});
+
+describe('GET /api/incidents/maintenance', () => {
+  const OLDER_ID = '65f1a2b3c4d5e6f7a8b9c0d0';
+  const NEWER_ID = '65f1a2b3c4d5e6f7a8b9c0d2';
+
+  const createInboxDocument = (overrides = {}) => ({
+    _id: INCIDENT_ID,
+    title: 'Proyector no enciende',
+    category: 'IT_EQUIPMENT',
+    location: { space: 'CLASSROOM', floor: 'FIRST', detail: 'Aula 101' },
+    status: 'PENDING',
+    createdAt: '2026-03-10T10:00:00.000Z',
+    reportedBy: {
+      _id: REPORTER_ID,
+      name: 'Ana García',
+      role: 'STUDENT',
+      email: 'ana@example.com',
+      passwordHash: 'hash-secreto',
+    },
+    ...overrides,
+  });
+
+  const expectForbiddenResponse = async (role) => {
+    const token = signToken({ role }, { subject: REPORTER_ID });
+
+    const response = await request(app)
+      .get('/api/incidents/maintenance')
+      .set('Authorization', `Bearer ${token}`);
+
+    expect(response.status).toBe(403);
+    expect(response.body).toEqual({
+      status: 'error',
+      message: 'Permisos insuficientes',
+    });
+    expect(findMock).not.toHaveBeenCalled();
+  };
+
+  it('devuelve 401 cuando falta el token', async () => {
+    const response = await request(app).get('/api/incidents/maintenance');
+
+    expect(response.status).toBe(401);
+    expect(response.body).toEqual({
+      status: 'error',
+      message: 'Token de autenticación requerido',
+    });
+    expect(findMock).not.toHaveBeenCalled();
+  });
+
+  it('devuelve 403 a STUDENT y TEACHER sin exponer contenido', async () => {
+    await expectForbiddenResponse('STUDENT');
+    await expectForbiddenResponse('TEACHER');
+  });
+
+  it('devuelve 400 cuando order no es asc ni desc', async () => {
+    const token = signToken({ role: 'MAINTENANCE' }, { subject: REPORTER_ID });
+
+    const response = await request(app)
+      .get('/api/incidents/maintenance?order=DROP')
+      .set('Authorization', `Bearer ${token}`);
+
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual({
+      status: 'error',
+      message: 'El parámetro order no es válido',
+    });
+    expect(findMock).not.toHaveBeenCalled();
+  });
+
+  it('devuelve una lista vacía cuando no hay incidencias', async () => {
+    queryChain.populate.mockResolvedValue([]);
+    const token = signToken({ role: 'MAINTENANCE' }, { subject: REPORTER_ID });
+
+    const response = await request(app)
+      .get('/api/incidents/maintenance')
+      .set('Authorization', `Bearer ${token}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ incidents: [] });
+    expect(findMock).toHaveBeenCalledWith({});
+    expect(queryChain.sort).toHaveBeenCalledWith({ createdAt: 1, _id: 1 });
+    expect(queryChain.populate).toHaveBeenCalledWith('reportedBy', 'name role');
+  });
+
+  it('devuelve la bandeja ordenada por antigüedad y solo los campos acordados', async () => {
+    queryChain.populate.mockResolvedValue([
+      createInboxDocument({
+        _id: OLDER_ID,
+        createdAt: '2026-03-09T10:00:00.000Z',
+      }),
+      createInboxDocument({
+        _id: NEWER_ID,
+        createdAt: '2026-03-10T10:00:00.000Z',
+        photo: '/fotos/aula-101.jpg',
+      }),
+    ]);
+    const token = signToken({ role: 'MAINTENANCE' }, { subject: OTHER_USER_ID });
+
+    const response = await request(app)
+      .get('/api/incidents/maintenance')
+      .set('Authorization', `Bearer ${token}`);
+
+    expect(response.status).toBe(200);
+    expect(queryChain.sort).toHaveBeenCalledWith({ createdAt: 1, _id: 1 });
+    expect(queryChain.populate).toHaveBeenCalledWith('reportedBy', 'name role');
+    expect(response.body.incidents).toHaveLength(2);
+    expect(response.body.incidents[0]).toEqual({
+      _id: OLDER_ID,
+      title: 'Proyector no enciende',
+      category: 'IT_EQUIPMENT',
+      location: { space: 'CLASSROOM', floor: 'FIRST', detail: 'Aula 101' },
+      status: 'PENDING',
+      createdAt: '2026-03-09T10:00:00.000Z',
+      reportedBy: { _id: REPORTER_ID, name: 'Ana García', role: 'STUDENT' },
+      photo: null,
+    });
+    expect(response.body.incidents[1].photo).toBe('/fotos/aula-101.jpg');
+  });
+
+  it('permite order=desc y acceso a MAINTENANCE y ADMIN', async () => {
+    queryChain.populate.mockResolvedValue([createInboxDocument()]);
+
+    for (const role of ['MAINTENANCE', 'ADMIN']) {
+      queryChain.sort.mockClear().mockReturnValue(queryChain);
+      const token = signToken({ role }, { subject: OTHER_USER_ID });
+
+      const response = await request(app)
+        .get('/api/incidents/maintenance?order=desc')
+        .set('Authorization', `Bearer ${token}`);
+
+      expect(response.status).toBe(200);
+      expect(response.body.incidents).toHaveLength(1);
+      expect(queryChain.sort).toHaveBeenCalledWith({ createdAt: -1, _id: -1 });
+    }
+  });
+
+  it('devuelve reportedBy null cuando el autor populate no existe', async () => {
+    queryChain.populate.mockResolvedValue([
+      createInboxDocument({ _id: OLDER_ID, reportedBy: null }),
+    ]);
+    const token = signToken({ role: 'ADMIN' }, { subject: OTHER_USER_ID });
+
+    const response = await request(app)
+      .get('/api/incidents/maintenance')
+      .set('Authorization', `Bearer ${token}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.incidents[0].reportedBy).toBeNull();
+  });
+
+  it('reportedBy no expone email ni passwordHash', async () => {
+    queryChain.populate.mockResolvedValue([createInboxDocument()]);
+    const token = signToken({ role: 'MAINTENANCE' }, { subject: OTHER_USER_ID });
+
+    const response = await request(app)
+      .get('/api/incidents/maintenance')
+      .set('Authorization', `Bearer ${token}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.incidents[0].reportedBy).not.toHaveProperty('email');
+    expect(response.body.incidents[0].reportedBy).not.toHaveProperty('passwordHash');
+    expect(JSON.stringify(response.body)).not.toContain('ana@example.com');
+    expect(JSON.stringify(response.body)).not.toContain('hash-secreto');
   });
 });
 

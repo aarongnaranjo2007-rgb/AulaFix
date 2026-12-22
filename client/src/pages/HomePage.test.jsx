@@ -27,6 +27,7 @@ const renderHome = (overrides = {}) => {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/incidents/new" element={<p>Formulario de incidencia</p>} />
+          <Route path="/maintenance" element={<p>Bandeja de mantenimiento</p>} />
         </Routes>
       </AuthContext.Provider>
     </MemoryRouter>,
@@ -79,6 +80,31 @@ describe('HomePage', () => {
       await screen.findByText('Formulario de incidencia'),
     ).toBeInTheDocument();
   });
+
+  it.each([
+    ['MAINTENANCE', 'Mantenimiento'],
+    ['ADMIN', 'Administrador'],
+  ])('enlaza a la bandeja para el rol %s', async (role) => {
+    renderHome({ user: { ...MOCK_USER, role } });
+
+    await screen.findByText('La API responde y MongoDB también');
+
+    const link = screen.getByRole('link', { name: 'Bandeja de mantenimiento' });
+    expect(link).toHaveAttribute('href', '/maintenance');
+  });
+
+  it.each(['STUDENT', 'TEACHER'])(
+    'no enlaza a la bandeja para el rol %s',
+    async (role) => {
+      renderHome({ user: { ...MOCK_USER, role } });
+
+      await screen.findByText('La API responde y MongoDB también');
+
+      expect(
+        screen.queryByRole('link', { name: 'Bandeja de mantenimiento' }),
+      ).not.toBeInTheDocument();
+    },
+  );
 
   it.each([
     ['200', { ok: true, status: 200 }, 'La API responde y MongoDB también'],
